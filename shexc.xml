@@ -181,6 +181,10 @@
     </itemDatas>
   </highlighting>
   <general>
+    <comments>
+      <comment name="singleLine" start="#" position="afterwhitespace"/>
+      <comment name="multiLine" start="/*" end="*/"/>
+    </comments>
     <keywords casesensitive="0"/>
     <folding indentationsensitive="1"/>
   </general>
