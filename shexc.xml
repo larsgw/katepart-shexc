@@ -103,8 +103,8 @@
 
         <DetectChar context="SingleSingleString" attribute="String" char="'" />
         <DetectChar context="SingleDoubleString" attribute="String" char="&quot;" />
-        <DetectChar context="TripleSingleString" attribute="String" char="'" />
-        <DetectChar context="TripleDoubleString" attribute="String" char="&quot;&quot;&quot;" />
+        <StringDetect context="TripleSingleString" attribute="String" String="'''" />
+        <StringDetect context="TripleDoubleString" attribute="String" String="&quot;&quot;&quot;" />
         <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
         <Detect2Chars context="MultiLineComment" attribute="Comment" char="/" char1="*" />
       </context>
@@ -141,11 +141,11 @@
         <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
       </context>
       <context name="TripleSingleString" attribute="String" lineEndContext="#pop">
-        <DetectString context="#pop" attribute="String" String="'''" />
+        <StringDetect context="#pop" attribute="String" String="'''" />
         <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
       </context>
       <context name="TripleDoubleString" attribute="String" lineEndContext="#pop">
-        <DetectString context="#pop" attribute="String" String="&quot;&quot;&quot;" />
+        <StringDetect context="#pop" attribute="String" String="&quot;&quot;&quot;" />
         <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
       </context>
 
@@ -157,7 +157,7 @@
     </contexts>
 
     <itemDatas>
-      <itemData name="Text" defStyleNum="dsText" />
+      <itemData name="Text" defStyleNum="dsNormal" />
       <itemData name="Keyword" defStyleNum="dsKeyword" />
       <itemData name="PredicatePrefix" defStyleNum="dsVariable" italic="true" />
       <itemData name="PredicateLocal" defStyleNum="dsVariable" />
