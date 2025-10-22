@@ -4,6 +4,7 @@
     <!ENTITY pnprefix "([a-zA-Z][a-zA-Z0-9]*|):">
     <!ENTITY pname "&pnprefix;\w*">
     <!ENTITY iri "&lt;[^\x20-\x20&lt;&gt;&quot;{}|^`\\]*&gt;">
+    <!ENTITY partialiri "&lt;[^\x20-\x20&lt;&gt;&quot;{}|^`\\]*">
     <!ENTITY escape "\\(x[0-9a-fA-F]{2}|[0-2][0-7]{0,2}|3[0-6][0-7]?|37[0-7]?|[4-7][0-7]?|.|$)">
 
     <!ENTITY numeric "[+-]?(?:\d+|[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?\d+)?">
@@ -57,6 +58,7 @@
         <DetectChar context="NodeConstraint" attribute="PredicateLocal" char="=" />
         <RegExpr context="TripleConstraint" attribute="PredicatePrefix" String="&pnprefix;" />
         <RegExpr context="NodeConstraint" attribute="ShapeName" String="&iri;" />
+        <RegExpr context="NodeConstraint" attribute="Text" String="&partialiri;" />
         <keyword context="#stay" attribute="Keyword" String="keyword" />
       </context>
 
@@ -64,6 +66,7 @@
         <DetectChar context="#pop" char="}" />
         <RegExpr context="TripleConstraint" attribute="PredicatePrefix" String="&pnprefix;" />
         <RegExpr context="NodeConstraint" attribute="PredicateIri" String="&iri;" />
+        <RegExpr context="NodeConstraint" attribute="Text" String="&partialiri;" />
         <RegExpr context="NodeConstraint" attribute="PredicateLocal" String="\ba\b" />
         <DetectChar context="TripleSetName" attribute="TripleSetName" char="$" />
         <DetectChar context="TripleSetRef" attribute="TripleSetRef" char="&amp;" />
@@ -81,6 +84,7 @@
         <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
         <RegExpr context="PrefixedName" attribute="NamePrefix" String="&pnprefix;" />
         <RegExpr context="#stay" attribute="Iri" String="&iri;" />
+        <RegExpr context="#stay" attribute="Text" String="&partialiri;" />
         <RegExpr context="#stay" attribute="Numeric" String="&numeric;" />
         <DetectChar context="RegExpr" attribute="RegExpr" char="/" />
         <keyword context="#stay" attribute="Keyword" String="keyword" />
@@ -89,6 +93,7 @@
         <DetectChar context="#pop" char="]" />
         <RegExpr context="PrefixedName" attribute="NamePrefix" String="&pnprefix;" />
         <RegExpr context="#stay" attribute="Iri" String="&iri;" />
+        <RegExpr context="#stay" attribute="Text" String="&partialiri;" />
         <RegExpr context="#stay" attribute="Numeric" String="&numeric;" />
         <keyword context="#stay" attribute="Boolean" String="boolean" />
 
@@ -117,23 +122,23 @@
       </context>
 
       <!-- Strings -->
-      <context name="RegExpr" attribute="RegExpr">
+      <context name="RegExpr" attribute="RegExpr" lineEndContext="#pop">
         <DetectChar context="#pop" attribute="RegExpr" char="/" />
         <RegExpr context="#stay" attribute="StringEscape" String="\\.|&escape;" />
       </context>
-      <context name="SingleSingleString" attribute="String">
+      <context name="SingleSingleString" attribute="String" lineEndContext="#pop">
         <DetectChar context="#pop" attribute="String" char="'" />
         <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
       </context>
-      <context name="SingleDoubleString" attribute="String">
+      <context name="SingleDoubleString" attribute="String" lineEndContext="#pop">
         <DetectChar context="#pop" attribute="String" char="&quot;" />
         <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
       </context>
-      <context name="TripleSingleString" attribute="String">
+      <context name="TripleSingleString" attribute="String" lineEndContext="#pop">
         <DetectString context="#pop" attribute="String" String="'''" />
         <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
       </context>
-      <context name="TripleDoubleString" attribute="String">
+      <context name="TripleDoubleString" attribute="String" lineEndContext="#pop">
         <DetectString context="#pop" attribute="String" String="&quot;&quot;&quot;" />
         <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
       </context>
