@@ -64,7 +64,7 @@
         <DetectChar context="#pop" char="}" />
         <RegExpr context="TripleConstraint" attribute="PredicatePrefix" String="&pnprefix;" />
         <RegExpr context="NodeConstraint" attribute="PredicateIri" String="&iri;" />
-        <DetectChar context="NodeConstraint" attribute="PredicateLocal" char="a" />
+        <RegExpr context="NodeConstraint" attribute="PredicateLocal" String="\ba\b" />
         <DetectChar context="TripleSetName" attribute="TripleSetName" char="$" />
         <DetectChar context="TripleSetRef" attribute="TripleSetRef" char="&amp;" />
         <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
