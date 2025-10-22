@@ -1,4 +1,4 @@
-# KDL for ShExC
+# ShExC for Kate
 
 This extension provides editing and syntax highlighting support for the [ShExC file format](https://www.wikidata.org/wiki/Q130868730) of [ShEx](https://shex.io/) to the [Kate](https://kate-editor.org/) text editor and the KDE/KatePart [Syntax Highlighting Engine](https://invent.kde.org/frameworks/syntax-highlighting).
 
