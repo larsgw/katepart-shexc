@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language
+[
+    <!ENTITY percnt "&#x0025;">
+
+    <!ENTITY pncharsbase "A-Za-z&#x00C0;-&#x00D6;&#x00D8;-&#x00F6;&#x00F8;-&#x02FF;&#x0370;-&#x037D;&#x037F;-&#x1FFF;&#x200C;-&#x200D;&#x2070;-&#x218F;&#x2C00;-&#x2FEF;&#x3001;-&#xD7FF;&#xF900;-&#xFDCF;&#xFDF0;-&#xFFFD;">
+    <!ENTITY pncharsu "&pncharsbase;_">
+    <!ENTITY pnchars "&pncharsu;\-0-9&#x00B7;&#x0300;-&#x036F;&#x203F;-&#x2040;">
+    <!ENTITY pnprefix "([&pncharsbase;]([&pnchars;.]*[&pnchars;])?)?:">
+    <!ENTITY plx "&percnt;[0-9A-fa-f][0-9A-fa-f]|\\[_~.\-!$&amp;'()*+,;=/?#@&percnt;]" >
+    <!ENTITY pnlocal "([&pncharsu;:0-9]|&plx;)(([&pnchars;.:#]|&plx;)*([&pnchars;:]|&plx;))?">
+    <!ENTITY pname "&pnprefix;&pnlocal;">
+
+    <!ENTITY iri "&lt;[^\x20-\x20&lt;&gt;&quot;{}|^`\\]*&gt;">
+    <!ENTITY partialiri "&lt;[^\x20-\x20&lt;&gt;&quot;{}|^`\\]*">
+    <!ENTITY escape "\\(x[0-9a-fA-F]{2}|[0-2][0-7]{0,2}|3[0-6][0-7]?|37[0-7]?|[4-7][0-7]?|.|$)">
+
+    <!ENTITY numeric "[+-]?(?:\d+|[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?\d+)?">
+]>
+<language
+  name="Turtle"
+  section="Other"
+  extensions=".ttl"
+  mimetype="text/turtle"
+  version="1"
+  kateversion="5.103"
+  author="Lars Willighagen"
+  license="MIT"
+>
+  <highlighting>
+    <list name="prefix">
+      <item>@prefix</item>
+      <item>prefix</item>
+    </list>
+    <list name="base">
+      <item>@base</item>
+      <item>base</item>
+    </list>
+    <list name="boolean">
+      <item>true</item>
+      <item>false</item>
+    </list>
+
+    <contexts>
+      <context name="Document" attribute="Text">
+        <keyword context="PrefixDeclaration" attribute="Keyword" String="prefix" />
+        <keyword context="BaseDeclaration" attribute="Keyword" String="base" />
+
+        <RegExpr context="PrefixSubject" attribute="SubjectPrefix" String="&pnprefix;" />
+        <RegExpr context="PredicateObjectList" attribute="SubjectIri" String="&iri;" />
+        <RegExpr context="PredicateObjectList" attribute="Text" String="&partialiri;" />
+
+        <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
+        <Detect2Chars context="MultiLineComment" attribute="Comment" char="/" char1="*" />
+      </context>
+
+      <!-- Declarations -->
+      <context name="PrefixDeclaration" attribute="Text">
+        <RegExpr context="#stay" attribute="PredicatePrefix" String="&pnprefix;" />
+        <RegExpr context="#stay" attribute="ObjectIri" String="&iri;" />
+        <DetectChar context="#pop" char="." />
+      </context>
+      <context name="BaseDeclaration" attribute="Text">
+        <RegExpr context="#stay" attribute="ObjectIri" String="&iri;" />
+        <DetectChar context="#pop" char="." />
+      </context>
+
+      <!-- Predicate object list -->
+      <context name="PredicateObjectList" attribute="Text">
+        <DetectChar context="PredicateObjectList" char="[" />
+        <DetectChar context="#pop" char="]" />
+
+        <RegExpr context="#pop!PrefixPredicate" attribute="PredicatePrefix" String="&pnprefix;" />
+        <RegExpr context="#pop!ObjectList" attribute="PredicateIri" String="&iri;" />
+        <RegExpr context="#pop!ObjectList" attribute="Text" String="&partialiri;" />
+        <DetectChar context="#pop!ObjectList" attribute="PredicateLocal" char="a" />
+
+        <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
+        <Detect2Chars context="MultiLineComment" attribute="Comment" char="/" char1="*" />
+      </context>
+
+      <!-- Object list -->
+      <context name="ObjectList" attribute="Text">
+        <DetectChar context="#pop" char="." />
+        <DetectChar context="#pop!PredicateObjectList" char=";" />
+
+        <RegExpr context="PrefixObject" attribute="ObjectPrefix" String="&pnprefix;" />
+        <RegExpr context="#stay" attribute="ObjectIri" String="&iri;" />
+        <RegExpr context="#stay" attribute="Text" String="&partialiri;" />
+
+       <RegExpr context="#stay" attribute="Numeric" String="&numeric;" />
+        <keyword context="#stay" attribute="Boolean" String="boolean" />
+        <DetectChar context="SingleSingleString" attribute="String" char="'" />
+        <DetectChar context="SingleDoubleString" attribute="String" char="&quot;" />
+        <StringDetect context="TripleSingleString" attribute="String" String="'''" />
+        <StringDetect context="TripleDoubleString" attribute="String" String="&quot;&quot;&quot;" />
+
+        <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
+        <Detect2Chars context="MultiLineComment" attribute="Comment" char="/" char1="*" />
+      </context>
+
+      <context name="PrefixSubject" attribute="Error">
+        <RegExpr context="#pop!PredicateObjectList" attribute="SubjectLocal" String="&pnlocal;" />
+      </context>
+      <context name="PrefixPredicate" attribute="Error">
+        <RegExpr context="#pop!ObjectList" attribute="PredicateLocal" String="&pnlocal;" />
+      </context>
+      <context name="PrefixObject" attribute="Error">
+        <RegExpr context="#pop" attribute="ObjectLocal" String="&pnlocal;" />
+      </context>
+
+      <!-- Strings -->
+      <context name="SingleSingleString" attribute="String" lineEndContext="#pop">
+        <DetectChar context="#pop" attribute="String" char="'" />
+        <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
+      </context>
+      <context name="SingleDoubleString" attribute="String" lineEndContext="#pop">
+        <DetectChar context="#pop" attribute="String" char="&quot;" />
+        <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
+      </context>
+      <context name="TripleSingleString" attribute="String" lineEndContext="#pop">
+        <StringDetect context="#pop" attribute="String" String="'''" />
+        <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
+      </context>
+      <context name="TripleDoubleString" attribute="String" lineEndContext="#pop">
+        <StringDetect context="#pop" attribute="String" String="&quot;&quot;&quot;" />
+        <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
+      </context>
+
+      <!-- Comments -->
+      <context name="SingleLineComment" attribute="Comment" lineEndContext="#pop"></context>
+      <context name="MultiLineComment" attribute="Comment">
+        <Detect2Chars context="#pop" attribute="Comment" char="*" char1="/" />
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Text" defStyleNum="dsNormal" />
+      <itemData name="Keyword" defStyleNum="dsKeyword" />
+
+      <itemData name="SubjectPrefix" defStyleNum="dsFunction" italic="true" />
+      <itemData name="SubjectLocal" defStyleNum="dsFunction" />
+      <itemData name="SubjectIri" defStyleNum="dsFunction" underline="true" />
+      <itemData name="PredicatePrefix" defStyleNum="dsVariable" italic="true" />
+      <itemData name="PredicateLocal" defStyleNum="dsVariable" />
+      <itemData name="PredicateIri" defStyleNum="dsVariable" underline="true" />
+      <itemData name="ObjectPrefix" defStyleNum="dsOthers" italic="true" />
+      <itemData name="ObjectLocal" defStyleNum="dsOthers" />
+      <itemData name="ObjectIri" defStyleNum="dsOthers" underline="true" />
+
+      <itemData name="String" defStyleNum="dsString" />
+      <itemData name="StringEscape" defStyleNum="dsSpecialChar" />
+      <itemData name="Numeric" defStyleNum="dsFloat" />
+      <itemData name="Boolean" defStyleNum="dsKeyword" />
+
+      <itemData name="Comment" defStyleNum="dsComment" />
+
+      <itemData name="Error" defStyleNum="dsError" />
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments>
+      <comment name="singleLine" start="#" position="afterwhitespace"/>
+      <comment name="multiLine" start="/*" end="*/"/>
+    </comments>
+    <keywords casesensitive="0"/>
+    <folding indentationsensitive="1"/>
+  </general>
+</language>
