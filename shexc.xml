@@ -60,6 +60,8 @@
         <RegExpr context="NodeConstraint" attribute="ShapeName" String="&iri;" />
         <RegExpr context="NodeConstraint" attribute="Text" String="&partialiri;" />
         <keyword context="#stay" attribute="Keyword" String="keyword" />
+        <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
+        <Detect2Chars context="MultiLineComment" attribute="Comment" char="/" char1="*" />
       </context>
 
       <context name="TripleSet" attribute="Text">
@@ -71,6 +73,7 @@
         <DetectChar context="TripleSetName" attribute="TripleSetName" char="$" />
         <DetectChar context="TripleSetRef" attribute="TripleSetRef" char="&amp;" />
         <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
+        <Detect2Chars context="MultiLineComment" attribute="Comment" char="/" char1="*" />
         <keyword context="#stay" attribute="Keyword" String="keyword" />
       </context>
       <context name="TripleConstraint" attribute="PredicateLocal">
@@ -82,6 +85,7 @@
         <DetectChar context="TripleSet" char="{" />
         <DetectChar context="ValueSet" char="[" />
         <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
+        <Detect2Chars context="MultiLineComment" attribute="Comment" char="/" char1="*" />
         <RegExpr context="PrefixedName" attribute="NamePrefix" String="&pnprefix;" />
         <RegExpr context="#stay" attribute="Iri" String="&iri;" />
         <RegExpr context="#stay" attribute="Text" String="&partialiri;" />
@@ -101,6 +105,8 @@
         <DetectChar context="SingleDoubleString" attribute="String" char="&quot;" />
         <DetectChar context="TripleSingleString" attribute="String" char="'" />
         <DetectChar context="TripleDoubleString" attribute="String" char="&quot;&quot;&quot;" />
+        <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
+        <Detect2Chars context="MultiLineComment" attribute="Comment" char="/" char1="*" />
       </context>
 
       <context name="PrefixedName" attribute="NameLocal">
@@ -145,6 +151,9 @@
 
       <!-- Comments -->
       <context name="SingleLineComment" attribute="Comment" lineEndContext="#pop"></context>
+      <context name="MultiLineComment" attribute="Comment">
+        <Detect2Chars context="#pop" attribute="Comment" char="*" char1="/" />
+      </context>
     </contexts>
 
     <itemDatas>
