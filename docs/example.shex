@@ -1,0 +1,26 @@
+PREFIX example: <https://example.org>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+START=@<collection>
+
+<collection> IRI /^https:\/\/example.org\/collection\/\d+$/ CLOSED {
+  a [:bar, :baz, :qux];
+
+  $<metadata> (
+    rdfs:label LITERAL;
+    example:author @<author>+;
+    example:type ["series", "collection"]
+  );
+
+  example:itemCount xsd:integer MAXINCLUSIVE 20;
+  example:items @<item>*
+}
+
+<item> IRI /^https:\/\/example.org\/collection\/\d+\/\d+$/ CLOSED {
+  &<metadata>;
+
+  # 1000 characters max
+  example:text LITERAL MAXLENGTH 1e3;
+  example:collection [<https://example.org/collection/>~]
+}
