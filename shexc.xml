@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language
+[
+    <!ENTITY pnprefix "([a-zA-Z][a-zA-Z0-9]*|):">
+    <!ENTITY pname "&pnprefix;\w*">
+    <!ENTITY iri "&lt;[^\x20-\x20&lt;&gt;&quot;{}|^`\\]*&gt;">
+    <!ENTITY escape "\\(x[0-9a-fA-F]{2}|[0-2][0-7]{0,2}|3[0-6][0-7]?|37[0-7]?|[4-7][0-7]?|.|$)">
+
+    <!ENTITY numeric "[+-]?(?:\d+|[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?\d+)?">
+]>
+<language
+  name="ShExC"
+  section="Other"
+  extensions=".shex"
+  mimetype="text/shex"
+  version="1"
+  kateversion="5.103"
+  author="Lars Willighagen"
+  license="MIT"
+>
+  <highlighting>
+    <list name="keyword">
+      <item>prefix</item>
+      <item>base</item>
+      <item>import</item>
+      <item>extra</item>
+      <item>closed</item>
+      <item>start</item>
+      <item>iri</item>
+      <item>bnode</item>
+      <item>literal</item>
+      <item>nonliteral</item>
+      <item>external</item>
+      <item>length</item>
+      <item>minlength</item>
+      <item>maxlength</item>
+      <item>totaldigits</item>
+      <item>fractiondigits</item>
+      <item>mininclusive</item>
+      <item>maxinclusive</item>
+      <item>minexclusive</item>
+      <item>maxexclusive</item>
+      <item>or</item>
+      <item>and</item>
+      <item>not</item>
+      <item>abstract</item>
+      <item>extends</item>
+      <item>restricts</item>
+    </list>
+    <list name="boolean">
+      <item>true</item>
+      <item>false</item>
+    </list>
+
+    <contexts>
+      <context name="Document" attribute="Text">
+        <DetectChar context="NodeConstraint" attribute="PredicateLocal" char="=" />
+        <RegExpr context="TripleConstraint" attribute="PredicatePrefix" String="&pnprefix;" />
+        <RegExpr context="NodeConstraint" attribute="ShapeName" String="&iri;" />
+        <keyword context="#stay" attribute="Keyword" String="keyword" />
+      </context>
+
+      <context name="TripleSet" attribute="Text">
+        <DetectChar context="#pop" char="}" />
+        <RegExpr context="TripleConstraint" attribute="PredicatePrefix" String="&pnprefix;" />
+        <RegExpr context="NodeConstraint" attribute="PredicateIri" String="&iri;" />
+        <DetectChar context="NodeConstraint" attribute="PredicateLocal" char="a" />
+        <DetectChar context="TripleSetName" attribute="TripleSetName" char="$" />
+        <DetectChar context="TripleSetRef" attribute="TripleSetRef" char="&amp;" />
+        <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
+        <keyword context="#stay" attribute="Keyword" String="keyword" />
+      </context>
+      <context name="TripleConstraint" attribute="PredicateLocal">
+        <RegExpr context="#pop!NodeConstraint" String="\W" lookAhead="true" />
+      </context>
+      <context name="NodeConstraint" attribute="Text" lineEndContext="#pop">
+        <DetectChar context="ShapeRef" attribute="ShapeRef" char="@" />
+        <DetectChar context="#pop" char=";" />
+        <DetectChar context="TripleSet" char="{" />
+        <DetectChar context="ValueSet" char="[" />
+        <DetectChar context="SingleLineComment" attribute="Comment" char="#" />
+        <RegExpr context="PrefixedName" attribute="NamePrefix" String="&pnprefix;" />
+        <RegExpr context="#stay" attribute="Iri" String="&iri;" />
+        <RegExpr context="#stay" attribute="Numeric" String="&numeric;" />
+        <DetectChar context="RegExpr" attribute="RegExpr" char="/" />
+        <keyword context="#stay" attribute="Keyword" String="keyword" />
+      </context>
+      <context name="ValueSet" attribute="Text">
+        <DetectChar context="#pop" char="]" />
+        <RegExpr context="PrefixedName" attribute="NamePrefix" String="&pnprefix;" />
+        <RegExpr context="#stay" attribute="Iri" String="&iri;" />
+        <RegExpr context="#stay" attribute="Numeric" String="&numeric;" />
+        <keyword context="#stay" attribute="Boolean" String="boolean" />
+
+        <DetectChar context="SingleSingleString" attribute="String" char="'" />
+        <DetectChar context="SingleDoubleString" attribute="String" char="&quot;" />
+        <DetectChar context="TripleSingleString" attribute="String" char="'" />
+        <DetectChar context="TripleDoubleString" attribute="String" char="&quot;&quot;&quot;" />
+      </context>
+
+      <context name="PrefixedName" attribute="NameLocal">
+        <RegExpr context="#pop" String="\W" lookAhead="true" />
+      </context>
+
+      <!-- References -->
+      <context name="ShapeRef" attribute="Error">
+        <RegExpr context="#pop" attribute="ShapeRef" String="&pname;" />
+        <RegExpr context="#pop" attribute="ShapeRef" String="&iri;" />
+      </context>
+      <context name="TripleSetName" attribute="Error">
+        <RegExpr context="#pop" attribute="TripleSetName" String="&pname;" />
+        <RegExpr context="#pop" attribute="TripleSetName" String="&iri;" />
+      </context>
+      <context name="TripleSetRef" attribute="Error">
+        <RegExpr context="#pop" attribute="TripleSetRef" String="&pname;" />
+        <RegExpr context="#pop" attribute="TripleSetRef" String="&iri;" />
+      </context>
+
+      <!-- Strings -->
+      <context name="RegExpr" attribute="RegExpr">
+        <DetectChar context="#pop" attribute="RegExpr" char="/" />
+        <RegExpr context="#stay" attribute="StringEscape" String="\\.|&escape;" />
+      </context>
+      <context name="SingleSingleString" attribute="String">
+        <DetectChar context="#pop" attribute="String" char="'" />
+        <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
+      </context>
+      <context name="SingleDoubleString" attribute="String">
+        <DetectChar context="#pop" attribute="String" char="&quot;" />
+        <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
+      </context>
+      <context name="TripleSingleString" attribute="String">
+        <DetectString context="#pop" attribute="String" String="'''" />
+        <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
+      </context>
+      <context name="TripleDoubleString" attribute="String">
+        <DetectString context="#pop" attribute="String" String="&quot;&quot;&quot;" />
+        <RegExpr context="#stay" attribute="StringEscape" String="&escape;" />
+      </context>
+
+      <!-- Comments -->
+      <context name="SingleLineComment" attribute="Comment" lineEndContext="#pop"></context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Text" defStyleNum="dsText" />
+      <itemData name="Keyword" defStyleNum="dsKeyword" />
+      <itemData name="PredicatePrefix" defStyleNum="dsVariable" italic="true" />
+      <itemData name="PredicateLocal" defStyleNum="dsVariable" />
+      <itemData name="PredicateIri" defStyleNum="dsVariable" underline="true" />
+
+      <itemData name="ShapeName" defStyleNum="dsFunction" bold="true" />
+      <itemData name="ShapeRef" defStyleNum="dsFunction" />
+      <itemData name="TripleSetName" defStyleNum="dsFunction" bold="true" />
+      <itemData name="TripleSetRef" defStyleNum="dsFunction" />
+
+      <itemData name="NamePrefix" defStyleNum="dsOthers" italic="true" />
+      <itemData name="NameLocal" defStyleNum="dsOthers" />
+      <itemData name="Iri" defStyleNum="dsOthers" underline="true" />
+      <itemData name="RegExpr" defStyleNum="dsSpecialString" />
+      <itemData name="String" defStyleNum="dsString" />
+      <itemData name="StringEscape" defStyleNum="dsSpecialChar" />
+      <itemData name="Numeric" defStyleNum="dsFloat" />
+      <itemData name="Boolean" defStyleNum="dsKeyword" />
+
+      <itemData name="Comment" defStyleNum="dsComment" />
+    </itemDatas>
+  </highlighting>
+  <general>
+    <keywords casesensitive="0"/>
+    <folding indentationsensitive="1"/>
+  </general>
+</language>
